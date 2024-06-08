@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: affb6643fc6ad0940b780a25847313f0, type: 3}
+  m_Name: CustomRenderPipelineAsset
+  m_EditorClassIdentifier: 
+  baseShadingPath: 0
+  highShadingPath: 1
+  computeShader: {fileID: 7200000, guid: fd10c4ce7c284063811ca8feff0827cd, type: 3}
+  shadowsSettings:
+    shadowmapSize: 2048
+    maxShadowDistance: 100
+    cascadeCount: 4
+    cascadeRatio1: 0.18
+    cascadeRatio2: 0.719
+    cascadeRatio3: 0.94
+    constantBias: 0.3
+    slopeBias: 0.4
+    normalBias: 0.1
+    cascadeBlend: 0
+    distanceFade: 0.2
+    cascadeFade: 0.3
+    softShadow: 0
+    pcfFilter: 0
+    softness: 2
+    falloff: 0

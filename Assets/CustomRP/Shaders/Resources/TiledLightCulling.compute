@@ -1,0 +1,164 @@
+#ifndef LIGHT_CULLING_INCLUDED
+#define LIGHT_CULLING_INCLUDED
+
+#include "../CoreLibrary/Common.hlsl"
+#include "../CoreLibrary/Light/Light.hlsl"
+
+#pragma enable_d3d11_debug_symbols
+#pragma kernel CSMain
+
+
+TEXTURE2D(_CameraDepthAttachment);
+
+//组内共享数据
+groupshared uint tileMinDepthUInt = 0;
+groupshared uint tileMaxDepthUInt = 0xFFFFFFFF;
+
+groupshared uint tileLightCount = 0;
+groupshared uint tileLightIndices[TILE_MAX_LIGHTCOUNT];
+
+
+//p1,p2，原点，构成了锥体的侧面
+bool SphereIntersectPlane(float3 point1, float3 point2, float4 sphere)
+{
+    //由于锥体的侧面一定过原点，倒是少了其他判断
+    float3 normal = normalize(cross(point1, point2));
+    float dis = dot(sphere.xyz, normal);
+    return dis < sphere.w;
+}
+
+bool IntersectPointLight(in float3 nearPlanes[4], float4 pointLight)
+{
+    float tileMinDepth1 = asfloat(tileMinDepthUInt);
+    float tileMaxDepth1 = asfloat(tileMaxDepthUInt);
+    float2 nearAndFar = float2(_ProjectionParams.y, _ProjectionParams.z);
+    //将深度拉到正常
+    tileMinDepth1 *= nearAndFar.y - nearAndFar.x;
+    tileMaxDepth1 *= nearAndFar.y - nearAndFar.x;
+    tileMinDepth1 += nearAndFar.x;
+    tileMaxDepth1 += nearAndFar.x;
+
+    //进行保守平面检测
+    //先进行near与far
+    //z轴投影位于near和far内
+    float depth = pointLight.z;
+    //未通过near和far的测试
+    if (depth < tileMinDepth1 - pointLight.w && depth > tileMaxDepth1 + pointLight.w)
+    {
+        return false;
+    }
+
+    //然后四个侧面的判断
+    //逆时针顺序，向外为正方向
+    return SphereIntersectPlane(nearPlanes[0], nearPlanes[1], pointLight)
+        && SphereIntersectPlane(nearPlanes[1], nearPlanes[2], pointLight)
+        && SphereIntersectPlane(nearPlanes[2], nearPlanes[3], pointLight)
+        && SphereIntersectPlane(nearPlanes[3], nearPlanes[0], pointLight);
+}
+
+
+//这个规定是否需要根据屏幕分辨率和设备类型发生变化？
+//每个线程组负责屏幕上的32x32个像素
+//每个线程组有64个线程
+//所有的工作空间均位于2维下
+//groupID为线程组的ID，threadID为线程组内的ID，threadIndex为线程组内索引，threadIndexGlobal为包含线程组的全局索引
+[numthreads(THREAD_NUM_X,THREAD_NUM_Y,1)]
+void CSMain(uint3 groupId:SV_GroupID, uint3 threadId:SV_GroupThreadID, uint threadIndex:SV_GroupIndex,
+            uint3 threadIndexGlobal:SV_DispatchThreadID)
+{
+    //初始化组内共享数据
+    if (threadIndex == 0)
+    {
+        tileMinDepthUInt = 0;
+        tileMaxDepthUInt = 0xFFFFFFFF;
+    }
+    //Group同步
+    GroupMemoryBarrierWithGroupSync();
+
+    //原子操作获取TileDepth
+    //x和y轴上会有多少的tile，也就会有多少个ThreadGroup
+    //拿到tile左上角的坐标，应该再加上(0.5f,0.5f);
+    // float2 tileStart = float2(threadIndexGlobal.x, threadIndexGlobal.y);
+    // for (int i = threadId.x; i < TILE_PIXEL_NUM_X; i += THREAD_NUM_X)
+    // {
+    //     for (int j = threadId.y; j < TILE_PIXEL_NUM_Y; j += THREAD_NUM_Y)
+    //     {
+    //         float2 uv = tileStart + float2(i, j);
+    //         //如果uv超出屏幕...
+    //         if (uv.x < _ScreenParams.x && uv.y < _ScreenParams.y)
+    //         {
+    //             float depth = _CameraDepthAttachment[uv.xy].r;
+    //             #if UNITY_REVERSED_Z
+    //             float linearDepth = Linear01Depth(depth, _ZBufferParams);
+    //             #else
+    //             float linearDepth = Linear01Depth(1 - depth, _ZBufferParams);
+    //             #endif
+    //             InterlockedMin(tileMinDepthUInt, asuint(linearDepth));
+    //             InterlockedMax(tileMaxDepthUInt, asuint(linearDepth));
+    //         }
+    //     }
+    // }
+    //Group同步
+    GroupMemoryBarrierWithGroupSync();
+
+    //计算Tile锥体，锥体的计算有很多种方式
+    //第一个使用逆矩阵的方式
+    //第二个使用相似三角形的方式
+    //无论那种方式，我们都只需要近平面的四个点
+    float3 nearPlane[4];
+
+    //算屏幕比例，然后根据屏幕比例得出近平面的四个点
+    //均为相机坐标系下
+    float2 tileSize = float2(_CameraTile.x, _CameraTile.y);
+    float3 cameraX = groupId.x * tileSize.x * right;
+    float3 cameraY = groupId.y * tileSize.y * up;
+    //相机看向-z轴
+    float3 leftBottom = _CameraLeftBottom + cameraX + cameraY;
+    //逆时针旋转，左下，右下，右上，左上
+    nearPlane[0] = leftBottom;
+    nearPlane[1] = leftBottom + tileSize.x * right;
+    nearPlane[2] = leftBottom + tileSize.x * right + tileSize.y * up;
+    nearPlane[3] = leftBottom + tileSize.y * up;
+
+    //计算LightIndex
+    for (int i = threadIndex; i < GetAdditionalLightCount(); i += THREAD_NUM)
+    {
+        ComputeLight light = GetAdditionalComputeLight(i);
+        //将灯光转到相机坐标系下，便于计算
+        bool isIn = false;
+        if (light.type == 0)
+        {
+            isIn = true;
+        }
+        else
+        {
+            light.position.xyz = TransformWorldToView(light.position.xyz);
+            isIn = IntersectPointLight(nearPlane, light.position);
+        }
+
+        if (isIn)
+        {
+            uint count = 0;
+            InterlockedAdd(tileLightCount, 1, count);
+            tileLightIndices[count] = i;
+        }
+    }
+    GroupMemoryBarrierWithGroupSync();
+
+    //求的tile在全局的一维索引
+    int2 tileNum = int2(_CameraTile.z, _CameraTile.w);
+    int tileIndex = groupId.x + groupId.y * tileNum.x;
+    //写回全局buffer中
+    if (threadIndex == 0)
+    {
+        _RWTiledLightCount[tileIndex] = tileLightCount;
+    }
+    if (threadIndex < tileLightCount && threadIndex < TILE_MAX_LIGHTCOUNT)
+    {
+        uint visibleLightIndex = tileLightIndices[threadIndex];
+        _RWTiledLightIndex[tileIndex * TILE_MAX_LIGHTCOUNT + threadIndex] = visibleLightIndex;
+    }
+}
+
+
+#endif

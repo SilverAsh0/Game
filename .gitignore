@@ -1,0 +1,12 @@
+.git/
+.idea/
+.vs/
+obj/
+Library/
+Temp/
+Logs/
+
+UserSettings/
+
+*.csproj
+*.sln
