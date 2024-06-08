@@ -91,8 +91,8 @@ public class CustomLitShaderGUI : ShaderGUI
 
         DrawSingleLineTexture("_BaseTex", "BaseTex");
 
-        //DrawSingleLineTexture("_NormalTex", "NormalTex", "_NORMALMAP");
-        //DrawFloatSlider("_NormalScale", "NormalScale", 0.01f, 5);
+        DrawSingleLineTexture("_NormalTex", "NormalTex", "_NORMALMAP");
+        DrawFloatSlider("_NormalScale", "NormalScale", 0.01f, 5);
         switch (workFlow)
         {
             case WorkFlow.Metallic:

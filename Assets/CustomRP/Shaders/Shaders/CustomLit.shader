@@ -61,6 +61,7 @@ Shader "CustomRP/CustomLit"
             // #pragma shader_feature _PREMULTIPLY_ALPHA
             // #pragma shader_feature _CLIPPING
             //是否设置了SpecularTex，如果没设置，就走默认的Metallic流程
+            //记得同步到Gbuffer中去
             #pragma shader_feature_local _ _METALLIC _SPECULAR
             #pragma shader_feature_local _ _NORMALMAP
 
@@ -84,7 +85,9 @@ Shader "CustomRP/CustomLit"
             #pragma vertex CustomLitGBufferPassVertex
             #pragma fragment CustomLitGBufferPassFragment
             #pragma enable_d3d11_debug_symbols
-
+            //Forward有的feature，deferred也要有
+            #pragma shader_feature_local _ _METALLIC _SPECULAR
+            #pragma shader_feature_local _ _NORMALMAP
             #include "Assets/CustomRP/Shaders/ShaderPass/GBufferPass.hlsl"
             ENDHLSL
         }

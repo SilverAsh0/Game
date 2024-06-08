@@ -60,9 +60,9 @@ public class GBufferPass : CustomRenderPass
 
     private static GraphicsFormat[] s_GBufferFormats =
     {
-        GraphicsFormat.R8G8B8A8_UNorm,
-        GraphicsFormat.R8G8B8A8_SNorm,
-        GraphicsFormat.R8G8B8A8_UNorm,
+        GraphicsFormat.R8G8B8A8_UNorm,      //Albedo
+        GraphicsFormat.R8G8B8A8_UNorm,      //Specular
+        GraphicsFormat.R8G8B8A8_UNorm,      // Normal
         GraphicsFormat.R16G16B16A16_SFloat, //位置还是蛮耗费的，能不用还是尽量不用吧
     };
 

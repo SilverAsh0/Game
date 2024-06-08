@@ -21,7 +21,7 @@ FragmentOutput SurfaceDataAndInputDataToGBuffer(SurfaceData surface, InputData i
 {
     FragmentOutput output;
     output.GBuffer0 = half4(surface.albedo, surface.alpha);
-    output.GBuffer1 = half4(surface.metallic, 1, 1, surface.smoothness);
+    output.GBuffer1 = half4(surface.metallic, surface.metallic, surface.metallic, surface.smoothness);
     output.GBuffer2 = half4(input.normalWS, 1);
     output.GBuffer3 = half4(input.positionWS, 1);
     return output;
