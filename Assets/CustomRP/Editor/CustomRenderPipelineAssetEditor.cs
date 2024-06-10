@@ -31,6 +31,7 @@ public class CustomRenderPipelineAssetEditor : Editor
     public void DrawShadingPath()
     {
         asset.baseShadingPath = EnumPopup("BaseShadingPath", asset.baseShadingPath);
+
         asset.highShadingPath = EnumPopup("HighShadingPath", asset.highShadingPath);
     }
 
@@ -133,6 +134,11 @@ public class CustomRenderPipelineAssetEditor : Editor
     public T EnumPopup<T>(string label, T input) where T : Enum
     {
         return (T)EditorGUILayout.EnumPopup(label, input);
+    }
+
+    public bool Toggle(string label, bool input)
+    {
+        return EditorGUILayout.Toggle(label, input);
     }
 
     #endregion

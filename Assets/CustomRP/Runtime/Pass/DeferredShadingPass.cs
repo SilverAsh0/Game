@@ -52,6 +52,11 @@ public class DeferredShadingPass : CustomRenderPass
     {
         //设置材质的模板参数
         CommandBuffer cmdBuffer = data.cmdBuffer;
+        if (fullScreenMesh == null)
+        {
+            fullScreenMesh = CreateFullscreenMesh();
+        }
+
         cmdBuffer.DrawMesh(fullScreenMesh, Matrix4x4.identity, m_StencilDeferredMaterial, 0,
                            (int)StencilDeferredPass.SingleLitPass);
     }

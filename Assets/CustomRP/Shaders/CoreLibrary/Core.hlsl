@@ -15,18 +15,5 @@ float3x3 GetTBNMatrix(float3 t, float3 b, float3 n)
     return tbn;
 }
 
-// float3 PackNormal(float3 normal)
-// {
-//     normal += one;
-//     normal /= 2;
-//     return normal;
-// }
-//
-// float3 UnpackNormal(float3 normal)
-// {
-//     normal *= 2;
-//     normal -= one;
-//     return normal;
-// }
 
 #endif

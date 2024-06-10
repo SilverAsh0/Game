@@ -21,6 +21,7 @@ public enum StencilDeferredMask
     MaterialReserveLit = 0b_0011_0000
 }
 
+//TODO:修复延迟的法线精度问题
 public class GBufferPass : CustomRenderPass
 {
     //0为Albedo
@@ -62,7 +63,7 @@ public class GBufferPass : CustomRenderPass
     {
         GraphicsFormat.R8G8B8A8_UNorm,      //Albedo
         GraphicsFormat.R8G8B8A8_UNorm,      //Specular
-        GraphicsFormat.R8G8B8A8_UNorm,      // Normal
+        GraphicsFormat.R8G8B8A8_SNorm,      // Normal
         GraphicsFormat.R16G16B16A16_SFloat, //位置还是蛮耗费的，能不用还是尽量不用吧
     };
 

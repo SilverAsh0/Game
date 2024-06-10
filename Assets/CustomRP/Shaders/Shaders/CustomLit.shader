@@ -88,6 +88,7 @@ Shader "CustomRP/CustomLit"
             //Forward有的feature，deferred也要有
             #pragma shader_feature_local _ _METALLIC _SPECULAR
             #pragma shader_feature_local _ _NORMALMAP
+            #pragma shader_feature_local _ _ACCURATENORMAL
             #include "Assets/CustomRP/Shaders/ShaderPass/GBufferPass.hlsl"
             ENDHLSL
         }

@@ -71,7 +71,6 @@ float3 DirectBRDF(float3 L, float3 V, float3 N, BRDFData brdf)
     return SpecularStrength(L, V, N, brdf.roughness) * brdf.specular + brdf.albedo;
 }
 
-//优化，采样太该干净了
 float3 MicrofacetBRDF(float3 L, float3 V, float3 N, BRDFData brdf)
 {
     float3 H = normalize(L + V);

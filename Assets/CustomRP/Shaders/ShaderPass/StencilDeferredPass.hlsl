@@ -9,6 +9,7 @@
 
 #include "../CoreLibrary/GBuffer.hlsl"
 
+
 struct Attribute
 {
     float3 positionOS : POSITION;

@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 705507994}
-  m_IndirectSpecularColor: {r: 0.18387154, g: 0.22902223, b: 0.30313182, a: 1}
+  m_IndirectSpecularColor: {r: 0.18282741, g: 0.22852945, b: 0.30698565, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -702,13 +702,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 705507993}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.1929716, y: -0.64273113, z: 0.17277037, w: -0.72097784}
-  m_LocalPosition: {x: -2.9060495, y: 2.8557534, z: -3.0570414}
+  m_LocalRotation: {x: -0.3315194, y: -0.097842425, z: 0.039847, w: -0.9375148}
+  m_LocalPosition: {x: -2.5786068, y: 5.793762, z: -4.3859177}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 27.663, y: -80.709, z: -1.808}
+  m_LocalEulerAnglesHint: {x: 60.899, y: 83.339, z: -0.126}
 --- !u!1 &963194225
 GameObject:
   m_ObjectHideFlags: 0
@@ -995,7 +995,7 @@ Transform:
   m_GameObject: {fileID: 1040546197}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.04, y: 0, z: 1.56}
+  m_LocalPosition: {x: -7.04, y: -1.39, z: 1.56}
   m_LocalScale: {x: 2.4938, y: 2.4938, z: 2.4938}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2155,13 +2155,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2127792895}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.12044482, y: 0.761663, z: -0.14927049, w: 0.6189353}
-  m_LocalPosition: {x: -4.1286306, y: 2.5518098, z: -3.3763647}
+  m_LocalRotation: {x: 0.23460793, y: -0.3885446, z: 0.096461535, w: 0.8858259}
+  m_LocalPosition: {x: -4.397743, y: 3.660725, z: -5.9197397}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 389.38, y: -47.564, z: -0.751}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
