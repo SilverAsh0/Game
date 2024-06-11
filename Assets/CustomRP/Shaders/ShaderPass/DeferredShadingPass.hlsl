@@ -58,7 +58,7 @@ float4 StencilVolumeFragment(Varying input) :SV_Target
 }
 
 
-Varying StencilSingleVertex(Attribute input)
+Varying SimpleLitDeferredVertex(Attribute input)
 {
     Varying output;
     output.positionCS = float4(input.positionOS.xy, 0, 1);
@@ -74,7 +74,7 @@ Varying StencilSingleVertex(Attribute input)
 }
 
 
-float4 StencilSingleFragment(Varying input) :SV_Target
+float4 SimpleLitDeferredFragment(Varying input) :SV_Target
 {
     SurfaceData surface = SurfaceDataFromGBuffer(input.screenUV);
     InputData inputData = InputDataFromGBuffer(input.screenUV);
@@ -86,9 +86,9 @@ float4 StencilSingleFragment(Varying input) :SV_Target
     BRDFData brdf = GetBRDFData(surface);
 
     float3 lightingColor = 0.0f;
-    lightingColor += GetMainForwardLightingColor(inputData, brdf);
+    lightingColor += GetMainForwardLightingColorSimple(inputData, brdf);
     lightingColor += GlobalIllumination(inputData);
-    lightingColor += GetAdditionalForwardLightingColor(inputData, brdf);
+    lightingColor += GetAdditionalForwardLightingColorSimple(inputData, brdf);
     float4 color = float4(lightingColor, surface.alpha);
     return color;
 }

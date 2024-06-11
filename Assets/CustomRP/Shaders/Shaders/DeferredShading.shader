@@ -1,10 +1,10 @@
-Shader "Hidden/StencilDeferred"
+Shader "Hidden/DeferredShading"
 {
     SubShader
     {
         ZWrite Off
         ZTest Always
-        Pass
+        Pass//用于写入光锥体的Pass
         {
             Tags
             {
@@ -12,7 +12,7 @@ Shader "Hidden/StencilDeferred"
             }
 
             HLSLPROGRAM
-            #include "../ShaderPass/StencilDeferredPass.hlsl"
+            #include "../ShaderPass/DeferredShadingPass.hlsl"
             #pragma enable_d3d11_debug_symbols
 
             #pragma vertex StencilVolumeVertex
@@ -24,15 +24,31 @@ Shader "Hidden/StencilDeferred"
         {
             Tags
             {
-                "LightMode" = "SingleLitPass"
+                "LightMode" = "CustomLitPass"
             }
 
             HLSLPROGRAM
-            #include "../ShaderPass/StencilDeferredPass.hlsl"
+            #include "../ShaderPass/DeferredShadingPass.hlsl"
             #pragma enable_d3d11_debug_symbols
 
-            #pragma vertex StencilSingleVertex
-            #pragma fragment StencilSingleFragment
+            #pragma vertex CustomLitDeferredVertex
+            #pragma fragment CustomLitDeferredFragment
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Tags
+            {
+                "LightMode" = "SimpleLitPass"
+            }
+
+            HLSLPROGRAM
+            #include "../ShaderPass/DeferredShadingPass.hlsl"
+            #pragma enable_d3d11_debug_symbols
+
+            #pragma vertex CustomLitDeferredVertex
+            #pragma fragment CustomLitDeferredFragment
             ENDHLSL
         }
 

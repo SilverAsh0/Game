@@ -4,6 +4,10 @@ using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 
+//TODO:Tiled SHading优化
+//TODO：延迟着色优化
+//TODO：MSAA支持
+//TODO：抗锯齿支持
 public class CustomRenderPipeline : RenderPipeline
 {
     internal static RTHandleResourcePool    RTHandlePool = new RTHandleResourcePool();

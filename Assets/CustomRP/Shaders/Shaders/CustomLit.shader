@@ -56,8 +56,8 @@ Shader "CustomRP/CustomLit"
                 "LightMode" = "CustomLit"
             }
             HLSLPROGRAM
-            #pragma vertex CustomLitPassVertex
-            #pragma fragment CustomLitPassFragment
+            #include "Assets/CustomRP/Shaders/ShaderPass/CustomLitPass.hlsl"
+            #pragma target 3.5
             // #pragma shader_feature _PREMULTIPLY_ALPHA
             // #pragma shader_feature _CLIPPING
             //是否设置了SpecularTex，如果没设置，就走默认的Metallic流程
@@ -70,8 +70,10 @@ Shader "CustomRP/CustomLit"
             #pragma multi_compile _ TILED_SHADING CLUSTERED_SHADING
             #pragma multi_compile _ _PCF3x3 _PCF5x5 _PCF7x7 _PCFRandom _PCSS _VSM
             // #pragma multi_compile _ _CASCADE_BLEND_SOFT _CASCADE_BLEND_DITHER
-            #pragma target 3.5
-            #include "Assets/CustomRP/Shaders/ShaderPass/CustomLitPass.hlsl"
+
+
+            #pragma vertex CustomLitPassVertex
+            #pragma fragment CustomLitPassFragment
             ENDHLSL
         }
 
@@ -82,14 +84,14 @@ Shader "CustomRP/CustomLit"
                 "LightMode" = "GBuffer"
             }
             HLSLPROGRAM
-            #pragma vertex CustomLitGBufferPassVertex
-            #pragma fragment CustomLitGBufferPassFragment
+            #include "Assets/CustomRP/Shaders/ShaderPass/GBufferPass.hlsl"
+
             #pragma enable_d3d11_debug_symbols
             //Forward有的feature，deferred也要有
             #pragma shader_feature_local _ _METALLIC _SPECULAR
             #pragma shader_feature_local _ _NORMALMAP
-            #pragma shader_feature_local _ _ACCURATENORMAL
-            #include "Assets/CustomRP/Shaders/ShaderPass/GBufferPass.hlsl"
+            #pragma vertex CustomLitGBufferPassVertex
+            #pragma fragment CustomLitGBufferPassFragment
             ENDHLSL
         }
     }

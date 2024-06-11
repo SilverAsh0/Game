@@ -4,10 +4,25 @@
 //所有的Asset均是按照逻辑实体分组
 //所有的资源的加载全部是异步
 
+using UnityEngine;
+
 public class AssetsManager
 {
     // T LoadAsset<T>() where T : new()
     // {
     //     return null;
     // }
+
+    //加载角色
+
+    //加载UI
+    GameObject LoadUiPrefab()
+    {
+        return null;
+    }
+
+    Sprite LoadSprite()
+    {
+        return null;
+    }
 }

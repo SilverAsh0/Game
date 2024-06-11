@@ -4,17 +4,19 @@ using UnityEngine.Rendering;
 
 public class DeferredShadingPass : CustomRenderPass
 {
-    private Material m_StencilDeferredMaterial = new Material(Shader.Find("Hidden/StencilDeferred"));
+    private Material m_StencilDeferredMaterial = new Material(Shader.Find("Hidden/DeferredShading"));
     private Mesh     fullScreenMesh            = CreateFullscreenMesh();
     private Mesh     sphereMehs                = CreateSphereMesh();
 
     private enum StencilDeferredPass
     {
-        //模板体Pass
+        //模板体Pass，暂未实现
         StencilVolume = 0,
 
         //Single光照Pass
-        SingleLitPass,
+        CustomLitPass,
+        SimpleLitPass,
+        
 
         //平行光Pass
         DirectionalCustomLit,
@@ -39,7 +41,7 @@ public class DeferredShadingPass : CustomRenderPass
         CommandBuffer cmdBuffer = data.cmdBuffer;
         cmdBuffer.BeginSample(passName);
         CustomRenderPipeline.ExecuteBuffer(cmdBuffer);
-        RenderSingleMaterial(context, data);
+        DeferredShading(context, data);
         cmdBuffer.EndSample(passName);
         CustomRenderPipeline.ExecuteBuffer(cmdBuffer);
     }
@@ -48,7 +50,7 @@ public class DeferredShadingPass : CustomRenderPass
     {
     }
 
-    public void RenderSingleMaterial(ScriptableRenderContext context, RenderingData data)
+    public void DeferredShading(ScriptableRenderContext context, RenderingData data)
     {
         //设置材质的模板参数
         CommandBuffer cmdBuffer = data.cmdBuffer;
@@ -58,7 +60,7 @@ public class DeferredShadingPass : CustomRenderPass
         }
 
         cmdBuffer.DrawMesh(fullScreenMesh, Matrix4x4.identity, m_StencilDeferredMaterial, 0,
-                           (int)StencilDeferredPass.SingleLitPass);
+                           (int)StencilDeferredPass.CustomLitPass);
     }
 
     public void RenderStencilLights(ScriptableRenderContext context, RenderingData data)

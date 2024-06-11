@@ -21,7 +21,6 @@ public enum StencilDeferredMask
     MaterialReserveLit = 0b_0011_0000
 }
 
-//TODO:修复延迟的法线精度问题
 public class GBufferPass : CustomRenderPass
 {
     //0为Albedo
@@ -67,7 +66,7 @@ public class GBufferPass : CustomRenderPass
         GraphicsFormat.R16G16B16A16_SFloat, //位置还是蛮耗费的，能不用还是尽量不用吧
     };
 
-    //需要和litShaderTag中的顺序一一对应
+    //需要和litShaderTag中的顺序一一对应ms
     private static StencilDeferredMask[] stencilMasks =
     {
         StencilDeferredMask.MaterialCustomUnlit,
@@ -138,7 +137,8 @@ public class GBufferPass : CustomRenderPass
     //URP的deferred 在常规管线下和渲染图下走的设置不一样
     public override void Execute(ScriptableRenderContext context, RenderingData data)
     {
-        RenderSingleMaterial(context, data);
+        //RenderSingleMaterial(context, data);
+        RenderStencilMaterial(context, data);
     }
 
     public override void Dispose()

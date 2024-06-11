@@ -30,6 +30,24 @@ Shader "CustomRP/SimpleLit"
             #pragma fragment SimpleLitPassFragment
             ENDHLSL
         }
+
+        Pass
+        {
+            Tags
+            {
+                "LightMode" = "GBuffer"
+            }
+            HLSLPROGRAM
+            #include "Assets/CustomRP/Shaders/ShaderPass/GBufferPass.hlsl"
+
+            #pragma enable_d3d11_debug_symbols
+            //Forward有的feature，deferred也要有
+            #pragma shader_feature_local _ _METALLIC _SPECULAR
+            #pragma shader_feature_local _ _NORMALMAP
+            #pragma vertex SimpleLitGBufferPassVertex
+            #pragma fragment SimpleLitGBufferPassFragment
+            ENDHLSL
+        }
     }
     CustomEditor "SimpleLitShaderGUI"
 }

@@ -1,6 +1,8 @@
-﻿public class ResourcesManager
+﻿using UnityEngine;
+
+public class ResourcesManager
 {
-    private AssetsManager assetsManager;
+    private Manifest manifest;
 
     public void LoadUiPrefab()
     {
