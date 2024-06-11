@@ -4,9 +4,12 @@ using UnityEngine.Rendering;
 
 public class DeferredShadingPass : CustomRenderPass
 {
-    private Material m_StencilDeferredMaterial = new Material(Shader.Find("Hidden/DeferredShading"));
-    private Mesh     fullScreenMesh            = CreateFullscreenMesh();
-    private Mesh     sphereMehs                = CreateSphereMesh();
+    private                 Material m_StencilDeferredMaterial = new Material(Shader.Find("Hidden/DeferredShading"));
+    private                 Mesh     fullScreenMesh            = CreateFullscreenMesh();
+    private                 Mesh     sphereMehs                = CreateSphereMesh();
+    private static readonly int      ReadMask                  = Shader.PropertyToID("_ReadMask");
+    private static readonly int      CustomLitRef              = Shader.PropertyToID("_CustomLitRef");
+    private static readonly int      SimpleLitRef              = Shader.PropertyToID("_SimpleLitRef");
 
     private enum StencilDeferredPass
     {
@@ -14,9 +17,10 @@ public class DeferredShadingPass : CustomRenderPass
         StencilVolume = 0,
 
         //Single光照Pass
+        CustomUnlitPass,
         CustomLitPass,
         SimpleLitPass,
-        
+
 
         //平行光Pass
         DirectionalCustomLit,
@@ -59,8 +63,17 @@ public class DeferredShadingPass : CustomRenderPass
             fullScreenMesh = CreateFullscreenMesh();
         }
 
+        m_StencilDeferredMaterial.SetInteger(ReadMask, (int)StencilDeferredMask.MaterialMask);
+
+        m_StencilDeferredMaterial.SetInteger(CustomLitRef, (int)StencilDeferredMask.MaterialCustomLit);
         cmdBuffer.DrawMesh(fullScreenMesh, Matrix4x4.identity, m_StencilDeferredMaterial, 0,
                            (int)StencilDeferredPass.CustomLitPass);
+
+        CustomRenderPipeline.ExecuteBuffer(cmdBuffer);
+
+        m_StencilDeferredMaterial.SetInteger(SimpleLitRef, (int)StencilDeferredMask.MaterialSimpleLit);
+        cmdBuffer.DrawMesh(fullScreenMesh, Matrix4x4.identity, m_StencilDeferredMaterial, 0,
+                           (int)StencilDeferredPass.SimpleLitPass);
     }
 
     public void RenderStencilLights(ScriptableRenderContext context, RenderingData data)

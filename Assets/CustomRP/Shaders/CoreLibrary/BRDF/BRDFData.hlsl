@@ -92,9 +92,9 @@ float3 MicrofacetBRDF(float3 L, float3 V, float3 N, BRDFData brdf)
 float3 BlinnPhongBRDF(float3 L, float3 V, float3 N, BRDFData brdf)
 {
     float3 H = normalize(L + V);
-    float exponent = BlinnPhong(H, N, brdf.roughness);
+    float exponent = BlinnPhong(H, N, clamp(brdf.roughness * 32, 1, 32));
     float3 diffuse = brdf.albedo / PI;
-    float3 specular = float3(exponent, exponent, exponent);
+    float3 specular = float3(exponent, exponent, exponent) * (one - brdf.albedo);
     return diffuse + specular;
 }
 

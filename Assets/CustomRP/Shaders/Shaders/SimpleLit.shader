@@ -7,19 +7,19 @@ Shader "CustomRP/SimpleLit"
         _NormalTex("NormalTex", 2D) = "white" {}
         _NormalScale("NormalScale", Float) = 1
         [HideInInspector]_Metallic ("Metallic", Float) = 1
-        _Smoothness ("Smoothness", Float) = 1
+        _Smoothness ("Shiniess", Float) = 1
     }
     SubShader
     {
         Tags
         {
-            "GBufferMaterialType" = "CustomLit"
+            "GBufferMaterialType" = "SimpleLit"
         }
         Pass
         {
             Tags
             {
-                "Lightmode" = "SimpleLit"
+                "LightMode" = "SimpleLit"
             }
 
             HLSLPROGRAM
@@ -42,7 +42,6 @@ Shader "CustomRP/SimpleLit"
 
             #pragma enable_d3d11_debug_symbols
             //Forward有的feature，deferred也要有
-            #pragma shader_feature_local _ _METALLIC _SPECULAR
             #pragma shader_feature_local _ _NORMALMAP
             #pragma vertex SimpleLitGBufferPassVertex
             #pragma fragment SimpleLitGBufferPassFragment

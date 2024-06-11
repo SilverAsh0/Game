@@ -15,7 +15,7 @@ public class SimpleLitShaderGUI : ShaderGUI
         DrawSingleLineTexture("_BaseTex", "BaseTex");
         DrawSingleLineTexture("_NormalTex", "NormalTex", "_NORMALMAP");
         DrawFloatSlider("_NormalScale", "NormalScale", 0.01f, 5);
-        DrawFloatSlider("_Smoothness",  "Shiniess",  1, 32);
+        DrawFloatSlider("_Smoothness",  "Shiniess",    0.01f, 1);
     }
 
     void DrawSingleLineTexture(string propertyName, string text = null, string keyword = null)

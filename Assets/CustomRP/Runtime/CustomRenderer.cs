@@ -12,7 +12,7 @@ public class CustomRenderer
 
     //private ShaderTagId[]  litShaderTag     = { new("CustomUnlit"), new("SimpleLit"), new("CustomLit") };
     //顺序勿乱改，GBufferPass目前通过枚举绑定了顺序
-    private ShaderTagId[] litShaderTag = { new("CustomLit"), new("SimpleLit"), new("CustomUnlit") };
+    private ShaderTagId[] litShaderTag = { new("CustomUnlit"), new("CustomLit"), new("SimpleLit") };
     private GlobalLights  globalLights = new GlobalLights();
 
     private DrawObjectsPass           forwardOpaqueObjectPass;
@@ -81,10 +81,10 @@ public class CustomRenderer
             //case HighShadingPath.Clustered:
             //  break;
             default:
-        
+
                 break;
         }
-        
+
         switch (data.baseShadingPath)
         {
             case BaseShadingPath.Forward:

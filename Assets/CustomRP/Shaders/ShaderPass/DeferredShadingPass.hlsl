@@ -58,6 +58,41 @@ float4 StencilVolumeFragment(Varying input) :SV_Target
 }
 
 
+Varying CustomLitDeferredVertex(Attribute input)
+{
+    Varying output;
+    output.positionCS = float4(input.positionOS.xy, 0, 1);
+    output.screenUV = output.positionCS.xyw;
+
+    #ifdef UNITY_UV_STARTS_AT_TOP
+    output.screenUV.xy = output.screenUV.xy * float2(0.5, -0.5) + 0.5 * output.screenUV.z;
+    #else
+    output.screenUV.xy = output.screenUV.xy * 0.5 + 0.5 * output.screenUV.z;
+    #endif
+
+    return output;
+}
+
+
+float4 CustomLitDeferredFragment(Varying input) :SV_Target
+{
+    SurfaceData surface = SurfaceDataFromGBuffer(input.screenUV);
+    InputData inputData = InputDataFromGBuffer(input.screenUV);
+
+    // #ifdef _CLIPPING
+    // clip(surface.alpha - _Cutoff);
+    // #endif
+
+    BRDFData brdf = GetBRDFData(surface);
+
+    float3 lightingColor = 0.0f;
+    lightingColor += GetMainForwardLightingColor(inputData, brdf);
+    lightingColor += GlobalIllumination(inputData);
+    lightingColor += GetAdditionalForwardLightingColor(inputData, brdf);
+    float4 color = float4(lightingColor, surface.alpha);
+    return color;
+}
+
 Varying SimpleLitDeferredVertex(Attribute input)
 {
     Varying output;
@@ -83,7 +118,7 @@ float4 SimpleLitDeferredFragment(Varying input) :SV_Target
     // clip(surface.alpha - _Cutoff);
     // #endif
 
-    BRDFData brdf = GetBRDFData(surface);
+    BRDFData brdf = GetBRDFDataSimple(surface);
 
     float3 lightingColor = 0.0f;
     lightingColor += GetMainForwardLightingColorSimple(inputData, brdf);

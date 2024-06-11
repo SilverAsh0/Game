@@ -9,13 +9,14 @@ public enum StencilDeferredMask
     // Bits [0,3] are reserved for users
     UserMask = 0b_0000_1111,
 
-    //[6,7]位用于材质ID
-    MaterialMask = 0b_0110_0000,
+    // 128  64 32  16  8  4  2  1
+    //[4,5]位用于材质ID
+    MaterialMask = 0b_0011_0000,
 
     //目前是三个材质
     MaterialCustomUnlit = 0b_0000_0000,
-    MaterialSimpleLit   = 0b_0001_0000,
-    MaterialCustomLit   = 0b_0010_0000,
+    MaterialCustomLit   = 0b_0001_0000,
+    MaterialSimpleLit   = 0b_0010_0000,
 
     //剩下一个保留位暂时未使用
     MaterialReserveLit = 0b_0011_0000
@@ -67,12 +68,6 @@ public class GBufferPass : CustomRenderPass
     };
 
     //需要和litShaderTag中的顺序一一对应ms
-    private static StencilDeferredMask[] stencilMasks =
-    {
-        StencilDeferredMask.MaterialCustomUnlit,
-        StencilDeferredMask.MaterialSimpleLit,
-        StencilDeferredMask.MaterialCustomLit
-    };
 
     //调用光照模式为GBuffer的Pass
     private ShaderTagId GBuffer = new("GBuffer");
@@ -95,6 +90,15 @@ public class GBufferPass : CustomRenderPass
         m_GBufferAttachments      = new RTHandle[GBufferCount];
         renderStateBlocks         = new RenderStateBlock[MaxMaterialCount];
         GBufferMaterialTypeValues = gBufferMaterialTypeValues;
+
+        // 设置模板材质重写ID
+        RenderStateBlock stateBlock = new RenderStateBlock();
+        renderStateBlocks[0] = OverwriteStencil(stateBlock, (int)StencilDeferredMask.MaterialMask,
+                                                (int)StencilDeferredMask.MaterialCustomUnlit);
+        renderStateBlocks[1] = OverwriteStencil(stateBlock, (int)StencilDeferredMask.MaterialMask,
+                                                (int)StencilDeferredMask.MaterialCustomLit);
+        renderStateBlocks[2] = OverwriteStencil(stateBlock, (int)StencilDeferredMask.MaterialMask,
+                                                (int)StencilDeferredMask.MaterialSimpleLit);
     }
 
     public override void Setup(ScriptableRenderContext context, RenderingData data)
@@ -115,13 +119,6 @@ public class GBufferPass : CustomRenderPass
         SetupColorAttachments(m_GBufferAttachments);
         SetupClearFlag(ClearFlag.All);
 
-        // 设置模板材质重写ID
-        RenderStateBlock stateBlock = new RenderStateBlock();
-        for (int i = 0; i < renderStateBlocks.Length; i++)
-        {
-            renderStateBlocks[i] =
-                OverwriteStencil(stateBlock, (int)StencilDeferredMask.MaterialMask, (int)stencilMasks[i]);
-        }
 
         for (int i = 0; i < GBufferCount; i++)
         {
@@ -137,30 +134,11 @@ public class GBufferPass : CustomRenderPass
     //URP的deferred 在常规管线下和渲染图下走的设置不一样
     public override void Execute(ScriptableRenderContext context, RenderingData data)
     {
-        //RenderSingleMaterial(context, data);
         RenderStencilMaterial(context, data);
     }
 
     public override void Dispose()
     {
-    }
-
-    //仅支持CustomLitMaterial
-    public void RenderSingleMaterial(ScriptableRenderContext context, RenderingData data)
-    {
-        CommandBuffer cmdBuffer = data.cmdBuffer;
-        cmdBuffer.BeginSample(passName);
-        CustomRenderPipeline.ExecuteBuffer(cmdBuffer);
-        SortingSettings sortingSettings = new SortingSettings(data.camera) { criteria = SortingCriteria.CommonOpaque };
-        DrawingSettings drawingSettings = new DrawingSettings(GBuffer, sortingSettings);
-        FilteringSettings filteringSettings = new FilteringSettings(range);
-        NativeArray<ShaderTagId> tagValues = new NativeArray<ShaderTagId>(GBufferMaterialTypeValues, Allocator.Temp);
-        NativeArray<RenderStateBlock>
-            stateBlocks = new NativeArray<RenderStateBlock>(renderStateBlocks, Allocator.Temp);
-        context.DrawRenderers(data.cullingResults, ref drawingSettings, ref filteringSettings, GBufferMaterialTypeKey,
-                              false, tagValues, stateBlocks);
-        cmdBuffer.EndSample(passName);
-        CustomRenderPipeline.ExecuteBuffer(cmdBuffer);
     }
 
     //设置模板状态并写入
@@ -177,7 +155,6 @@ public class GBufferPass : CustomRenderPass
         NativeArray<ShaderTagId> tagValues = new NativeArray<ShaderTagId>(GBufferMaterialTypeValues, Allocator.Temp);
         NativeArray<RenderStateBlock>
             stateBlocks = new NativeArray<RenderStateBlock>(renderStateBlocks, Allocator.Temp);
-        //context.DrawRenderers(data.cullingResults, ref drawingSettings, ref filteringSettings);
         context.DrawRenderers(data.cullingResults, ref drawingSettings, ref filteringSettings, GBufferMaterialTypeKey,
                               false, tagValues, stateBlocks);
         cmdBuffer.EndSample(passName);
