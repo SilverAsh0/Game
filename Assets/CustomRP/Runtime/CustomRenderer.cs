@@ -1,9 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
-using UnityEngine.UI;
 
 public class CustomRenderer
 {
@@ -151,6 +149,7 @@ public class CustomRenderer
         Color     clearColor = renderPass.ClearColor;
 
         RTHandle depthAttachment = renderPass.DepthAttachment;
+        RTHandle colorAttachment = renderPass.ColorAttachment;
 
         if (!renderPass.isOverriderCameraDepthTarget)
         {
@@ -160,7 +159,6 @@ public class CustomRenderer
         if (!renderPass.isMRT)
         {
             //Attachment判断...
-            RTHandle colorAttachment = renderPass.ColorAttachment;
             if (!renderPass.isOverriderCameraColorTarget)
             {
                 colorAttachment = activeCameraColorAttachment;
@@ -176,15 +174,6 @@ public class CustomRenderer
             //先设置RenderTarget，然后Clear
             //注意depth和color大小不同时的判断
             cmdBuffer.SetRenderTarget(colorAttachment, depthAttachment);
-
-            //TODO:可以参考URP实现
-            //TODO:这两个判断可以整合在一块，而不是分开进行
-            //判断该帧是不是第一次进入CameraTarget，需要进行Clear，而且要根据相机的设置进行Clear
-            if (currentFrameColor && colorAttachment == activeCameraColorAttachment)
-            {
-                cmdBuffer.ClearRenderTarget(false, true, Color.clear);
-                currentFrameColor = false;
-            }
         }
         else
         {
@@ -202,23 +191,62 @@ public class CustomRenderer
             cmdBuffer.SetRenderTarget(colorAttachments, depthAttachment);
         }
 
-        if (currentFrameDepth && depthAttachment == activeCameraDepthAttachment)
+        //清理自定义目标
+        if (renderPass.isOverriderCameraColorTarget || renderPass.isOverriderCameraDepthTarget)
         {
-            cmdBuffer.ClearRenderTarget(true, true, Color.clear);
+            if (depthAttachment == activeCameraDepthAttachment)
+            {
+                currentFrameDepth = false;
+            }
+
+            if (colorAttachment == activeCameraColorAttachment)
+            {
+                currentFrameColor = false;
+            }
+
+            if (clearFlag != ClearFlag.None)
+            {
+                cmdBuffer.ClearRenderTarget(clearFlag >= ClearFlag.Depth, clearFlag >= ClearFlag.Color, clearColor);
+            }
+        }
+        else //清理CameraTarget
+        {
+            if (clearFlag != ClearFlag.None)
+            {
+                cmdBuffer.ClearRenderTarget(clearFlag >= ClearFlag.Depth, clearFlag >= ClearFlag.Color, clearColor);
+            }
+            else
+            {
+                if (currentFrameColor && currentFrameDepth)
+                {
+                    cmdBuffer.ClearRenderTarget(true, true, clearColor);
+                }
+                else if (currentFrameDepth)
+                {
+                    cmdBuffer.ClearRenderTarget(true, false, clearColor);
+                }
+                else if (currentFrameColor)
+                {
+                    cmdBuffer.ClearRenderTarget(false, true, clearColor);
+                }
+            }
+
             currentFrameDepth = false;
+            currentFrameColor = false;
         }
-
-        if (renderPass.isOverriderCameraColorTarget)
-        {
-            if (clearFlag != ClearFlag.None)
-                cmdBuffer.ClearRenderTarget(false, clearFlag >= ClearFlag.Color, clearColor);
-        }
-
-        if (renderPass.isOverriderCameraDepthTarget)
-        {
-            if (clearFlag != ClearFlag.None)
-                cmdBuffer.ClearRenderTarget(clearFlag >= ClearFlag.Depth, false, clearColor);
-        }
+        // else if (renderPass.isOverriderCameraColorTarget)
+        // {
+        //     if (clearFlag != ClearFlag.None)
+        //         cmdBuffer.ClearRenderTarget(false, clearFlag >= ClearFlag.Color, clearColor);
+        // }
+        // else if (renderPass.isOverriderCameraDepthTarget)
+        // {
+        //     if (clearFlag != ClearFlag.None)
+        //         cmdBuffer.ClearRenderTarget(clearFlag >= ClearFlag.Depth, false, clearColor);
+        // }
+        // else
+        // {
+        // }
 
         //最终执行
         CustomRenderPipeline.ExecuteBuffer(cmdBuffer);

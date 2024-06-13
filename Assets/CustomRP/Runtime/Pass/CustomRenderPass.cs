@@ -29,23 +29,26 @@ public abstract class CustomRenderPass
     public RenderBufferStoreAction DepthStoreAction => depthStoreAction;
     public RenderBufferLoadAction  DepthLoadAction  => depthLoadAction;
 
-    protected      string passName;
+    protected      string     passName;
     private        RTHandle[] inputAttachments;
     private        RTHandle[] colorAttachments;
-    private        RTHandle depthAttachment;
-    private static RTHandle builtInColorAttachment = RTHandles.Alloc(BuiltinRenderTextureType.CameraTarget);
-    private static RTHandle invalidAttachment = RTHandles.Alloc(0);
-    private static RTHandle builtInDepthAttachment = RTHandles.Alloc(BuiltinRenderTextureType.CameraTarget);
-    public         bool isOverriderCameraColorTarget;
-    public         bool isMRT;
-    public         int MRTNumber = 0;
-    public         bool isOverriderCameraDepthTarget;
-    private        ClearFlag clearFlag = ClearFlag.None;
-    private        Color clearColor = Color.clear;
-    private        RenderBufferStoreAction colorStoreAction = RenderBufferStoreAction.Store;
-    private        RenderBufferLoadAction colorLoadAction = RenderBufferLoadAction.DontCare;
-    private        RenderBufferStoreAction depthStoreAction = RenderBufferStoreAction.Store;
-    private        RenderBufferLoadAction depthLoadAction = RenderBufferLoadAction.DontCare;
+    private        RTHandle   depthAttachment;
+    private static RTHandle   builtInColorAttachment = RTHandles.Alloc(BuiltinRenderTextureType.CameraTarget);
+    private static RTHandle   invalidAttachment      = RTHandles.Alloc(0);
+    private static RTHandle   builtInDepthAttachment = RTHandles.Alloc(BuiltinRenderTextureType.CameraTarget);
+
+    public  bool isOverriderCameraColorTarget;
+    public  bool isOverriderCameraDepthTarget;
+    public  bool isMRT;
+    private int  MRTNumber;
+
+    private ClearFlag clearFlag  = ClearFlag.None;
+    private Color     clearColor = Color.clear;
+
+    private RenderBufferStoreAction colorStoreAction = RenderBufferStoreAction.Store;
+    private RenderBufferLoadAction  colorLoadAction  = RenderBufferLoadAction.DontCare;
+    private RenderBufferStoreAction depthStoreAction = RenderBufferStoreAction.Store;
+    private RenderBufferLoadAction  depthLoadAction  = RenderBufferLoadAction.DontCare;
 
     protected CustomRenderPass()
     {

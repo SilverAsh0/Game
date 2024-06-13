@@ -69,7 +69,6 @@ public class DeferredShadingPass : CustomRenderPass
         cmdBuffer.DrawMesh(fullScreenMesh, Matrix4x4.identity, m_StencilDeferredMaterial, 0,
                            (int)StencilDeferredPass.CustomLitPass);
 
-        CustomRenderPipeline.ExecuteBuffer(cmdBuffer);
 
         m_StencilDeferredMaterial.SetInteger(SimpleLitRef, (int)StencilDeferredMask.MaterialSimpleLit);
         cmdBuffer.DrawMesh(fullScreenMesh, Matrix4x4.identity, m_StencilDeferredMaterial, 0,

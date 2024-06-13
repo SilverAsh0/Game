@@ -3,9 +3,9 @@ Shader "Hidden/DeferredShading"
     Properties
     {
         _ReadMask("",Integer) = 0
-        
+
         _CustomLitRef("",Integer) = 0
-        
+
         _SimpleLitRef("",Integer) = 0
     }
 
